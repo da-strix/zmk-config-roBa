@@ -46,6 +46,26 @@
             #binding-cells = <2>;
             tapping-term-ms = <200>;
         };
+
+        // LaLaPad と同じ: 短く押す=IMEの指定(LANG2=英数/IMEオフ, LANG1=かな/IMEオン)、押し続け=レイヤー
+        // balanced: 押している間に別のキーを押して離せばレイヤーとして扱う
+        lt_ime: layer_tap_ime {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <200>;
+            bindings = <&mo>, <&kp>;
+        };
+    };
+
+    // LaLaPad と同じ: L1 と L2 を両方押している間はシステム層
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+
+        Cond_Syslayer {
+            if-layers = <1 2>;
+            then-layer = <3>;
+        };
     };
 
     keymap {
@@ -54,9 +74,9 @@
         default_layer {
             bindings = <
 &kp Q             &kp L         &kp E         &kp COMMA  &kp PERIOD                                      &kp F        &kp W  &kp R  &kp Y  &kp P
-&kp U             &kp I         &kp O         &kp A      &kp MINUS       &kp DELETE       &mo 3          &kp K        &kp S  &kp T  &kp N  &kp H
+&kp U             &kp I         &kp O         &kp A      &kp MINUS       &kp DELETE       &lt_ime 2 LANG1  &kp K        &kp S  &kp T  &kp N  &kp H
 &kp Z             &kp X         &kp C         &kp V      &kp SLASH       &mo 2            &kp TAB        &kp G        &kp J  &kp D  &kp M  &kp B
-&kp LEFT_CONTROL  &kp LEFT_GUI  &kp LEFT_ALT  &mo 1      &kp LEFT_SHIFT  &lt 6 SPACE      &kp BACKSPACE  &lt 5 ENTER                       &kp ESCAPE
+&kp LEFT_CONTROL  &kp LEFT_GUI  &kp LEFT_ALT  &lt_ime 1 LANG2  &kp LEFT_SHIFT  &lt 6 SPACE      &kp BACKSPACE  &lt 5 ENTER                       &mt RIGHT_CONTROL ESCAPE
             >;
 
             sensor-bindings = <&inc_dec_kp PG_UP PAGE_DOWN>;
@@ -67,7 +87,7 @@
 &kp ASTERISK  &kp NUMBER_7  &kp NUMBER_8  &kp NUMBER_9  &kp DOT                        &kp EXCLAMATION  &kp LEFT_BRACKET      &kp RIGHT_BRACKET      &kp AT_SIGN    &kp GRAVE
 &kp EQUAL     &kp NUMBER_4  &kp NUMBER_5  &kp NUMBER_6  &kp MINUS  &trans      &trans  &kp HASH         &kp LEFT_PARENTHESIS  &kp RIGHT_PARENTHESIS  &kp SEMICOLON  &kp SINGLE_QUOTE
 &kp NUMBER_0  &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3  &kp SLASH  &trans      &trans  &kp AMPERSAND    &kp CARET             &kp PERCENT            &kp DOLLAR     &kp BACKSLASH
-&trans        &trans        &trans        &trans        &trans     &trans      &trans  &trans                                                                       &trans
+&trans        &trans        &trans        &trans        &trans     &trans      &trans  &kp RIGHT_SHIFT                                                              &trans
             >;
         };
 
@@ -82,10 +102,10 @@
 
         SYSTEM {
             bindings = <
-&trans  &trans        &trans        &trans        &trans                           &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4
-&trans  &trans        &trans        &trans        &trans  &trans      &trans       &trans        &trans        &trans        &trans        &trans
-&trans  &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3  &trans  &trans      &bootloader  &trans        &trans        &trans        &trans        &bt BT_CLR
-&trans  &trans        &trans        &trans        &trans  &trans      &trans       &trans                                                  &bt BT_CLR_ALL
+&kp PAGE_UP             &kp LC(LS(TAB))  &kp UP_ARROW        &kp LC(TAB)      &kp HOME                                     &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3    &bt BT_SEL 4
+&kp LG(LC(LEFT_ARROW))  &kp LEFT_ARROW   &kp DOWN_ARROW      &kp RIGHT_ARROW  &kp LG(LC(RIGHT_ARROW))  &trans      &trans  &trans        &trans        &trans        &trans          &trans
+&kp PAGE_DOWN           &mkp MB4         &kp LC(LS(ESCAPE))  &mkp MB5         &kp END                  &trans      &trans  &sys_reset    &bootloader   &bt BT_CLR    &bt BT_CLR_ALL  &trans
+&trans                  &trans           &trans              &trans           &trans                   &trans      &trans  &trans                                                      &trans
             >;
         };
 
